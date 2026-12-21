@@ -79,6 +79,13 @@ test('RSS discovery, canonical URLs and robots sitemap declaration agree', async
   assert((await readBuild('robots.txt')).split(/\r?\n/).includes(`Sitemap: ${siteUrl('sitemap.xml')}`));
 });
 
+test('robots.txt disallows all paths for Claude crawlers and the hosted browser', async () => {
+  const groups = (await readBuild('robots.txt')).trim().replaceAll('\r\n', '\n').split(/\n\n+/);
+  for (const agent of ['ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'Claude-Agent']) {
+    assert(groups.includes(`User-agent: ${agent}\nDisallow: /`), agent);
+  }
+});
+
 test('generated pages reference existing local assets and valid TrueType fonts', async () => {
   const pages = ['index', ...articles.map((article) => article.id)];
   const assets = new Set<string>();
